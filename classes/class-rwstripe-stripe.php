@@ -723,7 +723,7 @@ class RWStripe_Stripe {
 	 *
 	 * @param string $customer_id to check.
 	 * @param string[] $product_ids to check.
-	 * @return bool
+	 * @return bool|string True if the customer has access, false if not, or an error message if a Stripe API call failed.
 	 */
 	public function customer_has_product( $customer_id, $product_ids ) {
 		// Make sure that $product_ids is an array.
