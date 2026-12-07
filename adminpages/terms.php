@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Show checkboxes to restrict content when creating a new term.
  *
@@ -9,7 +13,7 @@ function rwstripe_term_add_form_fields() {
 	// Render form field div.
 	?>
 	<div class="form-field">
-		<label><?php _e( 'Restrict With Stripe', 'restrict-with-stripe' ); ?></label>
+		<label><?php esc_html_e( 'Restrict With Stripe', 'restrict-with-stripe' ); ?></label>
 		<?php
 
 		// Get all products from Stripe.
@@ -161,6 +165,9 @@ function rwstripe_term_saved( $term_id ) {
 	}
 
 	// Get products that are checked.
+	// On core's term screens, the nonce and edit_terms/edit_term capability are verified before saved_{$taxonomy} fires (edit-tags.php, wp_ajax_add_tag, wp_ajax_inline_save_tax).
+	// update_term_meta() expects slashed data and unslashes it.
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- See above.
 	$product_ids = isset( $_POST[ $meta_key ] ) ? array_map( 'sanitize_text_field', (array) $_POST[ $meta_key ] ) : array();
 	$product_ids = array_map( 'trim', $product_ids );
 	$product_ids = array_filter( $product_ids );

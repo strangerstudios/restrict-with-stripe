@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Display Restrict With Stripe meta box.
  * Will show in classic editor.
@@ -77,7 +81,7 @@ function rwstripe_save_meta_box() {
     global $post;
 
     // Check our nonce.
-    if ( ! isset( $_POST['rwstripe_meta_box_nonce'] ) || ! wp_verify_nonce( $_POST['rwstripe_meta_box_nonce'], 'rwstripe_save_meta_box' ) ) {
+    if ( ! isset( $_POST['rwstripe_meta_box_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['rwstripe_meta_box_nonce'] ) ), 'rwstripe_save_meta_box' ) ) {
         return;
     }
 
@@ -89,6 +93,7 @@ function rwstripe_save_meta_box() {
     }
 
     // Get the products that are checked.
+    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- update_post_meta() expects slashed data and unslashes it.
     $product_ids = isset( $_POST[ $meta_key ] ) ? array_map( 'sanitize_text_field', (array) $_POST[ $meta_key ] ) : array();
 	$product_ids = array_map( 'trim', $product_ids );
 	$product_ids = array_filter( $product_ids );

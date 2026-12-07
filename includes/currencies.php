@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 global $rwstripe_currency_variations;
 $rwstripe_currency_variations = array( 
 'EUR' => array(
