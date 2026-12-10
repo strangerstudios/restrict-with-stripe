@@ -2,338 +2,330 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Restrict With Stripe 1.1\n"
-"Report-Msgid-Bugs-To: info@paidmembershipspro.com\n"
-"Last-Translator: Paid Memberships Pro <info@paidmembershipspro.com>\n"
-"Language-Team: Paid Memberships Pro <info@paidmembershipspro.com>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-20T16:05:31+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: Paid Memberships Pro <info@paidmembershipspro.com>\n"
+"Last-Translator: Paid Memberships Pro <info@paidmembershipspro.com>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-10T16:02:30+00:00\n"
+"Project-Id-Version: Restrict With Stripe 1.1.1\n"
+"Report-Msgid-Bugs-To: info@paidmembershipspro.com\n"
 "X-Domain: restrict-with-stripe\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: restrict-with-stripe.php
-#: adminpages/meta-boxes.php:113
-#: adminpages/meta-boxes.php:114
-#: adminpages/profile.php:27
-#: adminpages/profile.php:120
-#: adminpages/settings.php:9
-#: adminpages/terms.php:12
-#: adminpages/terms.php:83
-#: includes/blocks.php:16
-#: includes/menus.php:11
+#: restrict-with-stripe.php:3
+#: adminpages/meta-boxes.php:118
+#: adminpages/meta-boxes.php:119
+#: adminpages/profile.php:31
+#: adminpages/profile.php:127
+#: adminpages/settings.php:13
+#: adminpages/terms.php:16
+#: adminpages/terms.php:87
+#: includes/blocks.php:20
+#: includes/menus.php:15
 #: blocks/build/sidebar/index.js:1
 #: blocks/src/sidebar/index.js:120
 msgid "Restrict With Stripe"
 msgstr ""
 
 #. Description of the plugin
-#: restrict-with-stripe.php
+#: restrict-with-stripe.php:4
 msgid "Monetize your content using Stripe."
 msgstr ""
 
 #. Author of the plugin
-#: restrict-with-stripe.php
+#: restrict-with-stripe.php:6
 msgid "Stranger Studios"
 msgstr ""
 
-#: adminpages/meta-boxes.php:20
-#: adminpages/terms.php:23
-#: adminpages/terms.php:95
+#: adminpages/meta-boxes.php:24
+#: adminpages/terms.php:27
+#: adminpages/terms.php:99
 msgid "Error getting products."
 msgstr ""
 
-#: adminpages/meta-boxes.php:30
-#: adminpages/terms.php:27
-#: adminpages/terms.php:105
+#: adminpages/meta-boxes.php:34
+#: adminpages/terms.php:31
+#: adminpages/terms.php:109
 #: blocks/build/sidebar/index.js:1
 #: blocks/src/sidebar/index.js:104
 msgid "No products found. Please create a product in Stripe."
 msgstr ""
 
-#: adminpages/meta-boxes.php:49
-#: adminpages/terms.php:46
-#: adminpages/terms.php:124
+#: adminpages/meta-boxes.php:53
+#: adminpages/terms.php:50
+#: adminpages/terms.php:128
 #: blocks/build/sidebar/index.js:1
 #: blocks/src/sidebar/index.js:35
 msgid "no default price set"
 msgstr ""
 
-#: adminpages/meta-boxes.php:64
-#: adminpages/terms.php:61
-#: adminpages/terms.php:138
+#: adminpages/meta-boxes.php:68
+#: adminpages/terms.php:65
+#: adminpages/terms.php:142
 #: blocks/build/sidebar/index.js:1
 #: blocks/src/sidebar/index.js:105
 #: blocks/src/sidebar/index.js:114
 msgid "Manage Products in Stripe"
 msgstr ""
 
-#: adminpages/plugins.php:24
+#: adminpages/plugins.php:28
 msgid "Thank you for activating Restrict with Stripe."
 msgstr ""
 
-#: adminpages/plugins.php:26
+#: adminpages/plugins.php:30
 msgid "Click here to manage settings."
 msgstr ""
 
-#: adminpages/plugins.php:46
+#: adminpages/plugins.php:50
 msgid "Settings"
 msgstr ""
 
-#: adminpages/plugins.php:64
+#: adminpages/plugins.php:68
 msgid "View Documentation"
 msgstr ""
 
-#: adminpages/plugins.php:64
+#: adminpages/plugins.php:68
 msgid "Docs"
 msgstr ""
 
-#: adminpages/plugins.php:65
+#: adminpages/plugins.php:69
 msgid "Visit Customer Support Forum"
 msgstr ""
 
-#: adminpages/plugins.php:65
+#: adminpages/plugins.php:69
 msgid "Support"
 msgstr ""
 
-#: adminpages/profile.php:31
+#: adminpages/profile.php:35
 msgid "Customer ID"
 msgstr ""
 
-#: adminpages/profile.php:41
+#: adminpages/profile.php:45
 msgid "View Stripe Customer"
 msgstr ""
 
-#: adminpages/profile.php:121
+#: adminpages/profile.php:128
 msgid "If you would like to link this new user to an existing Stripe Customer, you can enter the Stripe Customer ID here."
 msgstr ""
 
-#: adminpages/profile.php:125
+#: adminpages/profile.php:132
 msgid "Stripe Customer ID"
 msgstr ""
 
-#: adminpages/settings.php:77
-#: adminpages/settings.php:92
+#: adminpages/settings.php:81
+#: adminpages/settings.php:96
 msgid "Invalid response from the Stripe Connect server."
 msgstr ""
 
-#: adminpages/settings.php:79
+#: adminpages/settings.php:83
 msgid "This site is using your own restricted key. Remove the key before connecting with Stripe."
 msgstr ""
 
-#: adminpages/settings.php:158
+#: adminpages/settings.php:162
 msgid "Stripe rejected the restricted key saved for this site, so content cannot be sold or unlocked."
 msgstr ""
 
-#: adminpages/settings.php:159
+#: adminpages/settings.php:163
 msgid "Enter a new restricted key"
 msgstr ""
 
-#: adminpages/settings.php:162
+#: adminpages/settings.php:166
 msgid "Your restricted key is missing a permission that Restrict With Stripe needs."
 msgstr ""
 
-#: adminpages/settings.php:163
+#: adminpages/settings.php:167
 msgid "Check key permissions"
 msgstr ""
 
-#: adminpages/settings.php:168
+#: adminpages/settings.php:172
 msgid "Restrict With Stripe: Check your restricted key."
 msgstr ""
 
 #. translators: %s: Error message from Stripe.
-#: adminpages/settings.php:173
+#: adminpages/settings.php:177
 #, php-format
 msgid "Stripe said: %s"
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:170
+#: classes/class-rwstripe-stripe.php:174
 msgid "This site is connected through Stripe Connect. Disconnect from Stripe before saving your own restricted key."
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:173
+#: classes/class-rwstripe-stripe.php:177
 msgid "That is a publishable key. Enter a restricted key that starts with rk_live_ or rk_test_."
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:176
+#: classes/class-rwstripe-stripe.php:180
 msgid "Enter a restricted key that starts with rk_live_ or rk_test_."
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:181
-#: classes/class-rwstripe-stripe.php:305
+#: classes/class-rwstripe-stripe.php:185
+#: classes/class-rwstripe-stripe.php:309
 msgid "The Stripe library could not be loaded. Make sure the curl, mbstring, and json PHP extensions are enabled."
 msgstr ""
 
 #. translators: %s: Error message from Stripe.
-#: classes/class-rwstripe-stripe.php:188
+#: classes/class-rwstripe-stripe.php:192
 #, php-format
 msgid "The key was not saved because it could not read your Stripe account. Make sure it is a valid key with the Accounts: Read permission. Stripe said: %s"
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:191
+#: classes/class-rwstripe-stripe.php:195
 msgid "The key was not saved because Stripe did not return an account ID."
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:232
+#: classes/class-rwstripe-stripe.php:236
 msgid "Products"
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:234
+#: classes/class-rwstripe-stripe.php:238
 msgid "List products to restrict content and build the paywall."
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:239
+#: classes/class-rwstripe-stripe.php:243
 msgid "Prices"
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:241
+#: classes/class-rwstripe-stripe.php:245
 msgid "Show prices and look up the price being bought."
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:246
+#: classes/class-rwstripe-stripe.php:250
 msgid "Customers"
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:248
+#: classes/class-rwstripe-stripe.php:252
 msgid "Create a Stripe customer for each user and keep their email in sync."
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:253
+#: classes/class-rwstripe-stripe.php:257
 msgid "Subscriptions"
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:255
+#: classes/class-rwstripe-stripe.php:259
 msgid "Check active or trialing subscriptions."
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:260
+#: classes/class-rwstripe-stripe.php:264
 msgid "Invoices"
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:262
+#: classes/class-rwstripe-stripe.php:266
 msgid "Check paid one-time purchases."
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:267
+#: classes/class-rwstripe-stripe.php:271
 msgid "Checkout Sessions"
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:269
+#: classes/class-rwstripe-stripe.php:273
 msgid "Create Stripe Checkout sessions."
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:274
+#: classes/class-rwstripe-stripe.php:278
 msgid "Customer portal"
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:276
+#: classes/class-rwstripe-stripe.php:280
 msgid "Create the portal configuration and customer portal sessions."
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:281
+#: classes/class-rwstripe-stripe.php:285
 msgid "Accounts"
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:283
+#: classes/class-rwstripe-stripe.php:287
 msgid "Read the account ID when the key is saved, so restrictions and customers stay tied to your Stripe account (and carry over from Stripe Connect)."
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:302
+#: classes/class-rwstripe-stripe.php:306
 msgid "No restricted key is saved."
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:337
+#: classes/class-rwstripe-stripe.php:341
 msgid "Read access confirmed. Write access is verified on first use."
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:340
+#: classes/class-rwstripe-stripe.php:344
 msgid "Granted."
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:352
+#: classes/class-rwstripe-stripe.php:356
 msgid "Stripe could not be reached to check this permission."
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:657
+#: classes/class-rwstripe-stripe.php:661
 msgid "Manage Your Subscriptions"
 msgstr ""
 
-#: classes/class-rwstripe-stripe.php:740
-msgid "Error getting subscriptions."
-msgstr ""
-
-#: classes/class-rwstripe-stripe.php:784
-msgid "Error getting invoices."
-msgstr ""
-
-#: includes/blocks.php:49
-#: includes/menus.php:37
+#: includes/blocks.php:53
+#: includes/menus.php:41
 #: blocks/build/customer-portal/index.js:1
 #: blocks/src/customer-portal/edit.js:35
 msgid "Manage Purchases"
 msgstr ""
 
-#: includes/blocks.php:51
+#: includes/blocks.php:55
 msgid "Please log in to manage your purchases."
 msgstr ""
 
-#: includes/currencies.php:119
+#: includes/currencies.php:123
 msgid "Pay what you want"
 msgstr ""
 
-#: includes/currencies.php:142
+#: includes/currencies.php:146
 msgid "per"
 msgstr ""
 
-#: includes/functions.php:146
+#: includes/functions.php:150
 #, php-format
 msgid "Product %s does not have a default price."
 msgstr ""
 
-#: includes/functions.php:153
+#: includes/functions.php:157
 msgid "Admins Only"
 msgstr ""
 
-#: includes/functions.php:154
+#: includes/functions.php:158
 msgid "The following errors occured while building the restricted content message:"
 msgstr ""
 
-#: includes/functions.php:170
+#: includes/functions.php:174
 msgid "This product is not purchasable."
 msgstr ""
 
-#: includes/functions.php:174
-#: includes/functions.php:225
+#: includes/functions.php:178
+#: includes/functions.php:229
 msgid "Purchase Access"
 msgstr ""
 
-#: includes/functions.php:179
-#: includes/functions.php:229
+#: includes/functions.php:183
+#: includes/functions.php:233
 #, php-format
 msgid "Complete checkout now to access everything in %s."
 msgstr ""
 
-#: includes/functions.php:200
+#: includes/functions.php:204
 #, php-format
 msgid "Create a new account or <a href=\"%s\">log in</a> to purchase access."
 msgstr ""
 
-#: includes/functions.php:217
+#: includes/functions.php:221
 msgid "Create Account &amp; Checkout"
 msgstr ""
 
-#: includes/functions.php:246
+#: includes/functions.php:250
 msgid "Checkout Now"
 msgstr ""
 
-#: includes/menus.php:33
+#: includes/menus.php:37
 msgid "Stripe Customer Portal"
 msgstr ""
 
-#: includes/scripts.php:17
+#: includes/scripts.php:21
 msgid "Processing..."
 msgstr ""
 
