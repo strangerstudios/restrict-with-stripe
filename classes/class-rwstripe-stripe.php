@@ -709,7 +709,11 @@ class RWStripe_Stripe {
 		}
 
 		try {
-			$subscriptions = Stripe\Subscription::all( array( 'customer' => $customer_id ) );
+			// Get every page of subscriptions now so that a paging error is caught here.
+			$subscriptions = array();
+			foreach ( Stripe\Subscription::all( array( 'customer' => $customer_id, 'limit' => 100 ) )->autoPagingIterator() as $subscription ) {
+				$subscriptions[] = $subscription;
+			}
 		} catch ( Exception $e ) {
 			self::record_api_error( $e );
 			$subscriptions = $e->getMessage();
@@ -761,8 +765,8 @@ class RWStripe_Stripe {
 
 		// Check one-time payment invoices for access.
 		try {
-			$invoices = Stripe\Invoice::all( array( 'customer' => $customer_id, 'status' => 'paid' ) );
-			foreach ( $invoices as $invoice ) {
+			$invoices = Stripe\Invoice::all( array( 'customer' => $customer_id, 'status' => 'paid', 'limit' => 100 ) );
+			foreach ( $invoices->autoPagingIterator() as $invoice ) {
 				// If the invoice is part of a subscription, ignore it.
 				if ( ! empty( $invoice->subscription ) ) {
 					continue;
