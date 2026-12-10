@@ -156,7 +156,10 @@ if ( class_exists( 'WP_REST_Controller' ) ) {
 				$collecting_password = get_option( 'rwstripe_collect_password', true );
 				if ( $collecting_password ) {
 					// We should have a password. Check if we do.
-					$password = sanitize_text_field( $params['password'] );
+					// Don't sanitize the password, or it may not match what the user typed. WordPress core doesn't sanitize passwords either.
+					// The REST API has already unslashed it. Trim it like core does when hashing and checking passwords,
+					// so a password of only spaces is treated as empty.
+					$password = isset( $params['password'] ) && is_string( $params['password'] ) ? trim( $params['password'] ) : '';
 				} else {
 					// We should not have a password. Let's generate a random one.
 					$password = wp_generate_password();
