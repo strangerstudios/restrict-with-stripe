@@ -4,6 +4,9 @@
 .gitignore export-ignore
 .wordpress-org export-ignore
 README.md export-ignore
+includes/lib/Stripe/.php-cs-fixer.php export-ignore
+includes/lib/Stripe/build.php export-ignore
+includes/lib/Stripe/update_certs.php export-ignore
 package.json export-ignore
 restrict-with-stripe-banner.jpg export-ignore
 webpack.config.js export-ignore
