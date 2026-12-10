@@ -172,7 +172,7 @@ function rwstripe_render_block_core_comments( $block_content, $parsed_block, $bl
 	global $current_user;
 
 	// Get the post that the comments are for.
-	$post_id = ! empty( $block->context['postId'] ) ? $block->context['postId'] : get_the_ID();
+	$post_id = $block instanceof WP_Block && ! empty( $block->context['postId'] ) ? $block->context['postId'] : get_the_ID();
 	if ( empty( $post_id ) ) {
 		return $block_content;
 	}
