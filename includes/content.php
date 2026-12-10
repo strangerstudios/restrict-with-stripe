@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Swap out page/post content with a prompt to purchase access
  * if the page/post is restricted and the user does not already have access.

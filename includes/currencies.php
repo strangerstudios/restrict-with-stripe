@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 global $rwstripe_currency_variations;
 $rwstripe_currency_variations = array( 
 'EUR' => array(
@@ -141,9 +145,9 @@ function rwstripe_format_price( $price, $no_html = false ) {
         if ( $price->recurring ) {
             $formatted .= ' <span class="rwstripe-price-per">' . esc_html__( 'per', 'restrict-with-stripe' ) . '</span>';
             if ( intval( $price->recurring->interval_count ) > 1 ) {
-                $formatted .= ' <span class="rwstripe-price-interval-count">' . $price->recurring->interval_count  . '</span>';
+                $formatted .= ' <span class="rwstripe-price-interval-count">' . esc_html( $price->recurring->interval_count ) . '</span>';
             }
-            $formatted .= ' <span class="rwstripe-price-interval">' . $price->recurring->interval . '</span>';
+            $formatted .= ' <span class="rwstripe-price-interval">' . esc_html( $price->recurring->interval ) . '</span>';
         }
     }
 

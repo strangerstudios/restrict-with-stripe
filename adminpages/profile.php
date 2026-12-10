@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Allow admins to set Stripe Customer IDs for users and
  * access their Stripe Customer Portal.
@@ -62,6 +66,7 @@ function rwstripe_user_profile_update() {
 		return;
 	}
 
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Core verifies the update-user_{$user_id} nonce in user-edit.php before these hooks fire; manage_options is checked above.
 	if ( ! empty( $_REQUEST['user_id'] ) ) {
 		$user_id = intval( $_REQUEST['user_id'] );
 	} else {
@@ -70,8 +75,10 @@ function rwstripe_user_profile_update() {
 
 	$meta_key = rwstripe_get_meta_key( 'customer_id' );
 	if ( ! empty( $meta_key ) && isset( $_REQUEST[ $meta_key ] ) ) {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- update_user_meta() expects slashed data and unslashes it.
 		update_user_meta( $user_id, $meta_key, sanitize_text_field( $_REQUEST[ $meta_key ] ) );
 	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 }
 add_action( 'personal_options_update', 'rwstripe_user_profile_update' );
 add_action( 'edit_user_profile_update', 'rwstripe_user_profile_update' );
@@ -146,8 +153,11 @@ function rwstripe_user_new_form_save( $user_id ) {
 	}
 
 	$meta_key = rwstripe_get_meta_key( 'customer_id' );
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Core verifies the create-user nonce in user-new.php before user_register fires; manage_options is checked above.
 	if ( ! empty( $meta_key ) && isset( $_REQUEST[ $meta_key ] ) ) {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- update_user_meta() expects slashed data and unslashes it.
 		update_user_meta( $user_id, $meta_key, sanitize_text_field( $_REQUEST[ $meta_key ] ) );
 	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 }
 add_action( 'user_register', 'rwstripe_user_new_form_save' );

@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 define( "RWSTRIPE_STRIPE_API_VERSION", "2022-11-15" );
 
 class RWStripe_Stripe {

@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( class_exists( 'WP_REST_Controller' ) ) {
 	class RWStripe_REST_API extends WP_REST_Controller {
 
@@ -164,7 +168,7 @@ if ( class_exists( 'WP_REST_Controller' ) ) {
 				}
 
 				// Create a new user with the email address.
-				$current_user_id = wp_create_user( sanitize_email( $_REQUEST['email'] ), $password, sanitize_email( $params['email'] ) );
+				$current_user_id = wp_create_user( sanitize_email( $params['email'] ), $password, sanitize_email( $params['email'] ) );
 	
 				// Check that user was created successfully.
 				if ( is_wp_error( $current_user_id ) ) {

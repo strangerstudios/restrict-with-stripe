@@ -7,6 +7,11 @@
  * Text Domain: restrict-with-stripe
  * License: GPLv3
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 define( 'RWSTRIPE_VERSION', '1.1' );
 define( 'RWSTRIPE_DIR', dirname( __FILE__ ) );
 define( 'RWSTRIPE_BASE_FILE', __FILE__ );

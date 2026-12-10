@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /*
  * Add settings page for Restrict With Stripe.
  *
@@ -66,7 +70,7 @@ function rwstripe_handle_connect_to_stripe_response() {
 
 	if ( isset( $_REQUEST['pmpro_stripe_connected'] )  ) {
 		if ( 'false' === $_REQUEST['pmpro_stripe_connected'] && isset( $_REQUEST['error_message'] ) ) {
-			$error = sanitize_text_field( $_REQUEST['error_message'] );
+			$error = sanitize_text_field( wp_unslash( $_REQUEST['error_message'] ) );
 		} elseif (
 			'false' === $_REQUEST['pmpro_stripe_connected']
 			|| ! isset( $_REQUEST['pmpro_stripe_publishable_key'] )
@@ -79,12 +83,12 @@ function rwstripe_handle_connect_to_stripe_response() {
 			$error = esc_html__( 'This site is using your own restricted key. Remove the key before connecting with Stripe.', 'restrict-with-stripe' );
 		} else {
 			// Update keys.
-			update_option( 'rwstripe_stripe_account_id', sanitize_text_field( $_REQUEST['pmpro_stripe_user_id'] ) );
-			update_option( 'rwstripe_stripe_access_token', sanitize_text_field( $_REQUEST['pmpro_stripe_access_token'] ) );
-			update_option( 'rwstripe_stripe_publishable_key', sanitize_text_field( $_REQUEST['pmpro_stripe_publishable_key'] ) );
+			update_option( 'rwstripe_stripe_account_id', sanitize_text_field( wp_unslash( $_REQUEST['pmpro_stripe_user_id'] ) ) );
+			update_option( 'rwstripe_stripe_access_token', sanitize_text_field( wp_unslash( $_REQUEST['pmpro_stripe_access_token'] ) ) );
+			update_option( 'rwstripe_stripe_publishable_key', sanitize_text_field( wp_unslash( $_REQUEST['pmpro_stripe_publishable_key'] ) ) );
 			update_option( 'rwstripe_stripe_environment', $_REQUEST['pmpro_stripe_connected_environment'] === 'live' ? 'live' : 'test' );
 
-			wp_redirect( admin_url( 'options-general.php?page=rwstripe' ) );
+			wp_safe_redirect( admin_url( 'options-general.php?page=rwstripe' ) );
 			exit;
 		}
 	} elseif ( isset( $_REQUEST['pmpro_stripe_disconnected'] ) ) {
@@ -109,7 +113,7 @@ function rwstripe_handle_connect_to_stripe_response() {
 				// If we didn't find the account, add it.
 				if ( ! $updated ) {
 					$disconnected_accounts[] = array(
-						'id' => sanitize_text_field( $_REQUEST['stripe_user_id'] ),
+						'id' => sanitize_text_field( wp_unslash( $_REQUEST['stripe_user_id'] ) ),
 						'environment' => $_REQUEST['pmpro_stripe_disconnected_environment'] === 'live' ? 'live' : 'test',
 						'timestamp' => time(),
 					);
@@ -124,7 +128,7 @@ function rwstripe_handle_connect_to_stripe_response() {
 			delete_option( 'rwstripe_stripe_publishable_key' );
 			delete_option( 'rwstripe_stripe_environment' );
 
-			wp_redirect( admin_url( 'options-general.php?page=rwstripe' ) );
+			wp_safe_redirect( admin_url( 'options-general.php?page=rwstripe' ) );
 			exit;
 		}
 	}

@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Get the customer ID for a user and creates a new customer if one does not exist.
  * 
@@ -176,14 +180,14 @@ function rwstripe_restricted_content_message( $product_ids ) {
 			<?php
 				// Show a message if on a term archive.
 				if ( is_category() || is_tag() ) { ?>
-					<p><?php echo sprintf( esc_html__( 'Complete checkout now to access everything in %s.', 'restrict-with-stripe' ), '<em>' . get_the_archive_title() . '</em>' ); ?></p>
+					<p><?php echo sprintf( esc_html__( 'Complete checkout now to access everything in %s.', 'restrict-with-stripe' ), '<em>' . wp_kses_post( get_the_archive_title() ) . '</em>' ); ?></p>
 					<?php
 				}
 
 				// Show price if only one product is available.
 				if ( count( $purchasable_products ) == 1 ) {
 					$price = $RWStripe_Stripe->get_price( $purchasable_products[0]->default_price );
-					echo rwstripe_format_price( $price );
+					echo rwstripe_format_price( $price ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Price HTML built in rwstripe_format_price() from Stripe price data and escaped strings.
 				}
 
 			?>
@@ -226,14 +230,14 @@ function rwstripe_restricted_content_message( $product_ids ) {
 			<?php
 				// Show a message if on a term archive.
 				if ( is_category() || is_tag() ) { ?>
-					<p><?php echo sprintf( esc_html__( 'Complete checkout now to access everything in %s.', 'restrict-with-stripe' ), '<em>' . get_the_archive_title() . '</em>' ); ?></p>
+					<p><?php echo sprintf( esc_html__( 'Complete checkout now to access everything in %s.', 'restrict-with-stripe' ), '<em>' . wp_kses_post( get_the_archive_title() ) . '</em>' ); ?></p>
 					<?php
 				}
 
 				// Show price if only one product is available.
 				if ( count( $purchasable_products ) == 1 ) {
 					$price = $RWStripe_Stripe->get_price( $purchasable_products[0]->default_price );
-					echo rwstripe_format_price( $price );
+					echo rwstripe_format_price( $price ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Price HTML built in rwstripe_format_price() from Stripe price data and escaped strings.
 				}
 			?>
 			<div class="rwstripe-error"></div>
@@ -265,7 +269,7 @@ function rwstripe_restricted_content_message( $product_ids ) {
 	 */
 	$restricted_content_message = apply_filters( 'rwstripe_restricted_content_message', $restricted_content_message, $purchasable_products );
 
-	echo $restricted_content_message;
+	echo $restricted_content_message; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Checkout form built above from escaped values; wp_kses_post() would strip the form fields.
 }
 
 /**
@@ -286,7 +290,7 @@ function rwstripe_restricted_content_message_render_product_dropdown( $purchasab
 			foreach ( $purchasable_products as $product ) {
 				$price = $RWStripe_Stripe->get_price( $product->default_price );
 				?>
-				<option value="<?php echo esc_attr( $product->default_price ); ?>"><?php echo esc_html( $product->name ) . ' (' . rwstripe_format_price( $price, true ) . ')'; ?></option>
+				<option value="<?php echo esc_attr( $product->default_price ); ?>"><?php echo esc_html( $product->name ) . ' (' . esc_html( rwstripe_format_price( $price, true ) ) . ')'; ?></option>
 				<?php
 			}
 			?>
