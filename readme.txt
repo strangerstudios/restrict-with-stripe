@@ -2,9 +2,9 @@
 Contributors: strangerstudios, dlparker1005
 Tags: subscriptions, ecommerce, e-commerce, stripe, restrict access, restrict content
 Requires at least: 5.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 5.6
-Stable tag: 1.1
+Stable tag: 1.1.1
 License: GPLv3
 
 Integrate with Stripe to sell access to restricted posts, pages, categories, and tags.
@@ -81,6 +81,10 @@ Please visit the [WordPress support forum](https://wordpress.org/support/plugin/
 If you find an issue/bug, let us know by [creating a detailed GitHub issue](https://github.com/strangerstudios/restrict-with-stripe/issues/new).
 
 == Changelog ==
+= 1.1.1 - 2026-12-10 =
+* SECURITY: Restricted content is no longer shown to logged-in users when a Stripe API call fails while checking access. `RWStripe_Stripe::customer_has_product()` now always returns `true` or `false`. #33 (@dparker1005)
+* SECURITY: Resolved Plugin Check security findings, including direct file access protection, escaping and request input handling, and removed development scripts bundled with the Stripe library. #32 (@dparker1005)
+
 = 1.1 - 2026-11-20 =
 * SECURITY: Now checking a nonce when saving or removing Stripe Connect credentials. #30 (@dparker1005, @kta1kri)
 * FEATURE: Added the option to connect with your own Stripe restricted key instead of Stripe Connect. Payments made with your own key do not include the Stripe Connect application fee. #26 (@flintfromthebasement)
