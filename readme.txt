@@ -4,7 +4,7 @@ Tags: subscriptions, ecommerce, e-commerce, stripe, restrict access, restrict co
 Requires at least: 5.2
 Tested up to: 7.2
 Requires PHP: 5.6
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv3
 
 Integrate with Stripe to sell access to restricted posts, pages, categories, and tags.
@@ -81,6 +81,13 @@ Please visit the [WordPress support forum](https://wordpress.org/support/plugin/
 If you find an issue/bug, let us know by [creating a detailed GitHub issue](https://github.com/strangerstudios/restrict-with-stripe/issues/new).
 
 == Changelog ==
+= 1.1.2 - 2026-12-10 =
+* SECURITY: Fixed an issue where saving a category or tag outside of its edit screen, such as with Quick Edit or WP-CLI, removed its content restrictions. #35 (@dparker1005)
+* SECURITY: Fixed an issue where comments on restricted content were visible to everyone on block themes. #36 (@dparker1005)
+* BUG FIX: Fixed an issue where passwords entered at checkout could be changed before being saved, preventing the member from logging in with the password they chose. #37 (@dparker1005)
+* BUG FIX: Fixed an issue where customers with more than 10 subscriptions or paid invoices in Stripe could be denied access to content they purchased. #38 (@dparker1005)
+* BUG FIX: Fixed an issue where classic editor restrictions could be saved when previewing a published post or saved to the wrong post, and now check that the user can edit the post before saving them. #39 (@dparker1005)
+
 = 1.1.1 - 2026-12-10 =
 * SECURITY: Restricted content is no longer shown to logged-in users when a Stripe API call fails while checking access. `RWStripe_Stripe::customer_has_product()` now always returns `true` or `false`. #33 (@dparker1005)
 * SECURITY: Resolved Plugin Check security findings, including direct file access protection, escaping and request input handling, and removed development scripts bundled with the Stripe library. #32 (@dparker1005)

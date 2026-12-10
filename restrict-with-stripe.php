@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Restrict With Stripe
  * Description: Monetize your content using Stripe.
- * Version: 1.1.1
+ * Version: 1.1.2
  * Author: Stranger Studios
  * Text Domain: restrict-with-stripe
  * License: GPLv3
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'RWSTRIPE_VERSION', '1.1.1' );
+define( 'RWSTRIPE_VERSION', '1.1.2' );
 define( 'RWSTRIPE_DIR', dirname( __FILE__ ) );
 define( 'RWSTRIPE_BASE_FILE', __FILE__ );
 define( 'RWSTRIPE_BASENAME', plugin_basename( __FILE__ ) );

@@ -161,7 +161,7 @@ add_filter("comments_open", "rwstripe_comments_filter", 10, 2);
  * Block themes render comments with the Comments block, which queries comments itself
  * instead of using comments_template(), so the comments_array filter above does not apply.
  *
- * @since TBD
+ * @since 1.1.2
  *
  * @param string   $block_content The block content.
  * @param array    $parsed_block  The parsed block.
