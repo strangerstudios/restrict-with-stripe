@@ -31,9 +31,9 @@ function rwstripe_term_add_form_fields() {
 				echo '<p>' . esc_html__( 'No products found. Please create a product in Stripe.', 'restrict-with-stripe' ) . '</p>';
 			}
 
-			// Always submit this field, even with no boxes checked, so saving knows the form was submitted.
+			// Let rwstripe_term_saved() know that this form was submitted, even if no boxes are checked.
 			?>
-			<input type="hidden" name="<?php echo esc_attr( $meta_key ); ?>[]" value="" />
+			<input type="hidden" name="rwstripe_term_restrictions_submitted" value="1" />
 			<?php
 
 			// If we have lots of products, put checkboxes in a scrollable div.
@@ -114,9 +114,9 @@ function rwstripe_term_edit_form_fields( $term ) {
 				echo '<p>' . esc_html__( 'No products found. Please create a product in Stripe.', 'restrict-with-stripe' ) . '</p>';
 			}
 
-			// Always submit this field, even with no boxes checked, so saving knows the form was submitted.
+			// Let rwstripe_term_saved() know that this form was submitted, even if no boxes are checked.
 			?>
-			<input type="hidden" name="<?php echo esc_attr( $meta_key ); ?>[]" value="" />
+			<input type="hidden" name="rwstripe_term_restrictions_submitted" value="1" />
 			<?php
 
 			// If we have lots of products, put checkboxes in a scrollable div.
@@ -174,10 +174,11 @@ function rwstripe_term_saved( $term_id ) {
 		return;
 	}
 
-	// Only save if our field was submitted. Quick Edit, WP-CLI, and other wp_update_term() calls don't submit it,
-	// and saving then would remove the term's restrictions. Our forms always submit at least an empty value.
+	// Only save if our term form was submitted. Quick Edit, WP-CLI, and other wp_update_term() calls don't submit it,
+	// and saving then would remove the term's restrictions. Saving a post can also create new terms while the
+	// post meta box's checkboxes (same field name) are in $_POST, so check for the term form's own field.
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only checking whether the field is present.
-	if ( ! isset( $_POST[ $meta_key ] ) ) {
+	if ( empty( $_POST['rwstripe_term_restrictions_submitted'] ) ) {
 		return;
 	}
 
@@ -185,10 +186,10 @@ function rwstripe_term_saved( $term_id ) {
 	// On core's term screens, the nonce and edit_terms/edit_term capability are verified before saved_{$taxonomy} fires (edit-tags.php, wp_ajax_add_tag, wp_ajax_inline_save_tax).
 	// update_term_meta() expects slashed data and unslashes it.
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- See above.
-	$product_ids = array_map( 'sanitize_text_field', (array) $_POST[ $meta_key ] );
+	$product_ids = isset( $_POST[ $meta_key ] ) ? array_map( 'sanitize_text_field', (array) $_POST[ $meta_key ] ) : array();
 	$product_ids = array_map( 'trim', $product_ids );
 	$product_ids = array_filter( $product_ids );
-	$product_ids = array_values( array_unique( $product_ids ) ); // Re-index after removing the empty value.
+	$product_ids = array_unique( $product_ids );
 
 	// Save products to term meta.
 	update_term_meta( $term_id, $meta_key , $product_ids );
