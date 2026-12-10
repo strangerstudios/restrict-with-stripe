@@ -156,6 +156,45 @@ add_filter("comments_array", "rwstripe_comments_filter", 10, 2);
 add_filter("comments_open", "rwstripe_comments_filter", 10, 2);
 
 /**
+ * Hide the Comments block if the user does not have access to the page/post.
+ *
+ * Block themes render comments with the Comments block, which queries comments itself
+ * instead of using comments_template(), so the comments_array filter above does not apply.
+ *
+ * @since TBD
+ *
+ * @param string   $block_content The block content.
+ * @param array    $parsed_block  The parsed block.
+ * @param WP_Block $block         The block instance (WP 5.9+).
+ * @return string The block content, or an empty string if the user does not have access.
+ */
+function rwstripe_render_block_core_comments( $block_content, $parsed_block, $block = null ) {
+	global $current_user;
+
+	// Get the post that the comments are for.
+	$post_id = ! empty( $block->context['postId'] ) ? $block->context['postId'] : get_the_ID();
+	if ( empty( $post_id ) ) {
+		return $block_content;
+	}
+
+	// Check if this post is restricted.
+	$restricted_product_ids = rwstripe_get_restricted_products_for_post( $post_id );
+	if ( empty( $restricted_product_ids ) ) {
+		return $block_content;
+	}
+
+	// Check if the current user has access to this restricted post.
+	$RWStripe_Stripe = RWStripe_Stripe::get_instance();
+	if ( empty( $current_user->ID ) || true !== $RWStripe_Stripe->customer_has_product( rwstripe_get_customer_id_for_user(), $restricted_product_ids ) ) {
+		// The user does not have access, so hide the comments.
+		return '';
+	}
+
+	return $block_content;
+}
+add_filter( 'render_block_core/comments', 'rwstripe_render_block_core_comments', 10, 3 );
+
+/**
  * Add purchase option to restricted categories and tags.
  *
  * @since 1.0
