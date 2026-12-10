@@ -76,12 +76,23 @@ function rwstripe_meta_box() {
  * Save Restrict With Stripe meta box.
  *
  * @since 1.0.6
+ *
+ * @param int $post_id The ID of the post being saved.
  */
-function rwstripe_save_meta_box() {
-    global $post;
-
+function rwstripe_save_meta_box( $post_id ) {
     // Check our nonce.
     if ( ! isset( $_POST['rwstripe_meta_box_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['rwstripe_meta_box_nonce'] ) ), 'rwstripe_save_meta_box' ) ) {
+        return;
+    }
+
+    // Only save for the post whose edit form was submitted, not other posts saved during the same request.
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- The nonce was verified above.
+    if ( empty( $_POST['post_ID'] ) || (int) $_POST['post_ID'] !== (int) $post_id ) {
+        return;
+    }
+
+    // Make sure the current user can edit this post.
+    if ( ! current_user_can( 'edit_post', $post_id ) ) {
         return;
     }
 
@@ -100,7 +111,7 @@ function rwstripe_save_meta_box() {
 	$product_ids = array_unique( $product_ids );
 
     // Save products to post meta.
-    update_post_meta( $post->ID, $meta_key, $product_ids );
+    update_post_meta( $post_id, $meta_key, $product_ids );
 }
 
 /**
