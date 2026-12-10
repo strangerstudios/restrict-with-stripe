@@ -31,6 +31,11 @@ function rwstripe_term_add_form_fields() {
 				echo '<p>' . esc_html__( 'No products found. Please create a product in Stripe.', 'restrict-with-stripe' ) . '</p>';
 			}
 
+			// Let rwstripe_term_saved() know that this form was submitted, even if no boxes are checked.
+			?>
+			<input type="hidden" name="rwstripe_term_restrictions_submitted" value="1" />
+			<?php
+
 			// If we have lots of products, put checkboxes in a scrollable div.
 			if ( count( $products ) > 10 ) {
 				?>
@@ -109,6 +114,11 @@ function rwstripe_term_edit_form_fields( $term ) {
 				echo '<p>' . esc_html__( 'No products found. Please create a product in Stripe.', 'restrict-with-stripe' ) . '</p>';
 			}
 
+			// Let rwstripe_term_saved() know that this form was submitted, even if no boxes are checked.
+			?>
+			<input type="hidden" name="rwstripe_term_restrictions_submitted" value="1" />
+			<?php
+
 			// If we have lots of products, put checkboxes in a scrollable div.
 			if ( count( $products ) > 10 ) {
 				?>
@@ -161,6 +171,14 @@ function rwstripe_term_saved( $term_id ) {
 	$meta_key = rwstripe_get_meta_key( 'restricted_product_ids' );
 	if ( empty( $meta_key ) ) {
 		// Not connected to Stripe.
+		return;
+	}
+
+	// Only save if our term form was submitted. Quick Edit, WP-CLI, and other wp_update_term() calls don't submit it,
+	// and saving then would remove the term's restrictions. Saving a post can also create new terms while the
+	// post meta box's checkboxes (same field name) are in $_POST, so check for the term form's own field.
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only checking whether the field is present.
+	if ( empty( $_POST['rwstripe_term_restrictions_submitted'] ) ) {
 		return;
 	}
 
