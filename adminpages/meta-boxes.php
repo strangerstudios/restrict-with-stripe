@@ -77,9 +77,9 @@ function rwstripe_meta_box() {
  *
  * @since 1.0.6
  *
- * @param int $post_id The ID of the post being saved.
+ * @param int $post_id The ID of the post being saved. Defaults to 0 so older direct calls don't fatal. Nothing is saved without it.
  */
-function rwstripe_save_meta_box( $post_id ) {
+function rwstripe_save_meta_box( $post_id = 0 ) {
     // Check our nonce.
     if ( ! isset( $_POST['rwstripe_meta_box_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['rwstripe_meta_box_nonce'] ) ), 'rwstripe_save_meta_box' ) ) {
         return;
