@@ -723,22 +723,22 @@ class RWStripe_Stripe {
 	 *
 	 * @param string $customer_id to check.
 	 * @param string[] $product_ids to check.
-	 * @return bool
+	 * @return bool True if Stripe confirms access. False if not, or if a Stripe API call failed.
 	 */
 	public function customer_has_product( $customer_id, $product_ids ) {
+		// Without a customer there is nothing to check. Never send an empty customer filter to Stripe.
+		if ( empty( $customer_id ) ) {
+			return false;
+		}
+
 		// Make sure that $product_ids is an array.
 		if ( ! is_array( $product_ids ) ) {
 			$product_ids = array( $product_ids );
 		}
 
-		// Set up a variable to track errors if we get any.
-		$error = '';
-
-		// Check subscriptions for access.
+		// Check subscriptions for access. If this call failed, we still check invoices.
 		$subscriptions = $this->get_subscriptions_for_customer( $customer_id );
-		if ( is_string( $subscriptions ) ) {
-			$error .= __( 'Error getting subscriptions.', 'restrict-with-stripe' ) . ' ' . $subscriptions;
-		} else {
+		if ( ! is_string( $subscriptions ) ) {
 			// Check if the customer has an active subscription for any of the products.
 			foreach( $subscriptions as $subscription ) {
 				// Make sure that the subscription is active or trialing.
@@ -778,13 +778,10 @@ class RWStripe_Stripe {
 			}
 		} catch ( Exception $e ) {
 			self::record_api_error( $e );
-			if ( ! empty( $error ) ) {
-				$error .= ' ';
-			}
-			$error .= __( 'Error getting invoices.', 'restrict-with-stripe' ) . ' ' . $e->getMessage();
 		}
 
-		return empty( $error ) ? false : $error;
+		// Access was not confirmed, either because the customer has no matching purchase or because a Stripe API call failed.
+		return false;
 	}
 
 	/**

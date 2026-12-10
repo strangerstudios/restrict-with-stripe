@@ -29,7 +29,7 @@ function rwstripe_the_content( $content ) {
 
 	// Check if the current user has access to this restricted page/post.
 	$RWStripe_Stripe = RWStripe_Stripe::get_instance();
-	if ( empty( $current_user->ID ) || ! $RWStripe_Stripe->customer_has_product( rwstripe_get_customer_id_for_user(), $restricted_product_ids ) ) {
+	if ( empty( $current_user->ID ) || true !== $RWStripe_Stripe->customer_has_product( rwstripe_get_customer_id_for_user(), $restricted_product_ids ) ) {
 		// User doesn't have access.
 		// Check if we should still show an excerpt.
 		if ( get_option( 'rwstripe_show_excerpts', true ) ) {
@@ -136,7 +136,7 @@ function rwstripe_comments_filter($comments, $post_id = NULL) {
 
 	// Check if the current user has access to this restricted post.
 	$RWStripe_Stripe = RWStripe_Stripe::get_instance();
-	if ( empty( $current_user->ID ) || ! $RWStripe_Stripe->customer_has_product( rwstripe_get_customer_id_for_user(), $restricted_product_ids ) ) {
+	if ( empty( $current_user->ID ) || true !== $RWStripe_Stripe->customer_has_product( rwstripe_get_customer_id_for_user(), $restricted_product_ids ) ) {
 		// The user does not have access to this restricted post, so we need to restrict comments.
 		if ( is_array( $comments ) ) {
 			return array(); // In comments_array filter.
@@ -193,7 +193,7 @@ function rwstripe_add_term_purchase_option() {
 
 	// Check if the current user has any of the restricted products.
 	$RWStripe_Stripe = RWStripe_Stripe::get_instance();
-	if ( empty( $current_user->ID ) || ! $RWStripe_Stripe->customer_has_product( rwstripe_get_customer_id_for_user(), $restricted_products ) ) {
+	if ( empty( $current_user->ID ) || true !== $RWStripe_Stripe->customer_has_product( rwstripe_get_customer_id_for_user(), $restricted_products ) ) {
 		// The user does not have access to any of the restricted products. Show the restriction message. ?>
 		<div class="rwstripe-term-restricted">
 			<?php rwstripe_restricted_content_message( $restricted_products ); ?>
