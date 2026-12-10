@@ -736,7 +736,7 @@ class RWStripe_Stripe {
 			$product_ids = array( $product_ids );
 		}
 
-		// Check subscriptions for access. If this call failed, the error was recorded and we still check invoices.
+		// Check subscriptions for access. If this call failed, we still check invoices.
 		$subscriptions = $this->get_subscriptions_for_customer( $customer_id );
 		if ( ! is_string( $subscriptions ) ) {
 			// Check if the customer has an active subscription for any of the products.
