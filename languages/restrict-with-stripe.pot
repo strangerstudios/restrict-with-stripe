@@ -8,21 +8,21 @@ msgstr ""
 "Last-Translator: Paid Memberships Pro <info@paidmembershipspro.com>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T16:02:30+00:00\n"
-"Project-Id-Version: Restrict With Stripe 1.1.1\n"
+"POT-Creation-Date: 2026-12-10T17:34:04+00:00\n"
+"Project-Id-Version: Restrict With Stripe 1.1.2\n"
 "Report-Msgid-Bugs-To: info@paidmembershipspro.com\n"
 "X-Domain: restrict-with-stripe\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
 #: restrict-with-stripe.php:3
-#: adminpages/meta-boxes.php:118
-#: adminpages/meta-boxes.php:119
+#: adminpages/meta-boxes.php:129
+#: adminpages/meta-boxes.php:130
 #: adminpages/profile.php:31
 #: adminpages/profile.php:127
 #: adminpages/settings.php:13
 #: adminpages/terms.php:16
-#: adminpages/terms.php:87
+#: adminpages/terms.php:92
 #: includes/blocks.php:20
 #: includes/menus.php:15
 #: blocks/build/sidebar/index.js:1
@@ -42,29 +42,29 @@ msgstr ""
 
 #: adminpages/meta-boxes.php:24
 #: adminpages/terms.php:27
-#: adminpages/terms.php:99
+#: adminpages/terms.php:104
 msgid "Error getting products."
 msgstr ""
 
 #: adminpages/meta-boxes.php:34
 #: adminpages/terms.php:31
-#: adminpages/terms.php:109
+#: adminpages/terms.php:114
 #: blocks/build/sidebar/index.js:1
 #: blocks/src/sidebar/index.js:104
 msgid "No products found. Please create a product in Stripe."
 msgstr ""
 
 #: adminpages/meta-boxes.php:53
-#: adminpages/terms.php:50
-#: adminpages/terms.php:128
+#: adminpages/terms.php:55
+#: adminpages/terms.php:138
 #: blocks/build/sidebar/index.js:1
 #: blocks/src/sidebar/index.js:35
 msgid "no default price set"
 msgstr ""
 
 #: adminpages/meta-boxes.php:68
-#: adminpages/terms.php:65
-#: adminpages/terms.php:142
+#: adminpages/terms.php:70
+#: adminpages/terms.php:152
 #: blocks/build/sidebar/index.js:1
 #: blocks/src/sidebar/index.js:105
 #: blocks/src/sidebar/index.js:114
