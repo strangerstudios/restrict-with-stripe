@@ -204,7 +204,7 @@ function rwstripe_restricted_content_message( $product_ids ) {
                 echo wp_kses( sprintf( __( 'Create a new account or <a href="%s">log in</a> to purchase access.', 'restrict-with-stripe' ), wp_login_url( get_permalink() ) ), $allowed_html );
             ?></p>
 			<div class="rwstripe-error"></div>
-			<form class="rwstripe-register">
+			<form class="rwstripe-register" method="post">
 				<input type="email" name="rwstripe-email" placeholder="<?php echo esc_attr( esc_html__( 'Email Address', 'restrict_with_stripe' ) ); ?>" />
 				<?php
 				// Maybe collect a password.
