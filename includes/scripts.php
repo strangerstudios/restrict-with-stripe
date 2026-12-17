@@ -50,6 +50,19 @@ function rwstripe_enqueue_admin_scripts() {
 		RWSTRIPE_VERSION
 	);
 
+	// Enqueue style for admin pages.
+	wp_enqueue_style(
+		'rwstripe-admin',
+		plugins_url( 'css/rwstripe-admin.css', RWSTRIPE_BASE_FILE ),
+		array(),
+		RWSTRIPE_VERSION
+	);
+
+	// Only admins can use the settings page, so don't send its Stripe connection details to other users.
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
 	// Enqueue script for settings page.
 	wp_enqueue_script(
 		'rwstripe-settings',
@@ -135,14 +148,6 @@ function rwstripe_enqueue_admin_scripts() {
 		'rwstripe-settings',
 		plugins_url( 'blocks/build/settings/style-admin.css', RWSTRIPE_BASE_FILE ),
 		array( 'wp-components' ),
-	);
-
-	// Enqueue style for admin pages.
-	wp_enqueue_style(
-		'rwstripe-admin',
-		plugins_url( 'css/rwstripe-admin.css', RWSTRIPE_BASE_FILE ),
-		array(),
-		RWSTRIPE_VERSION
 	);
 }
 add_action( 'admin_enqueue_scripts', 'rwstripe_enqueue_admin_scripts' );
