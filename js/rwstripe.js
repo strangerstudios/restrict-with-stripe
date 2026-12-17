@@ -3,7 +3,14 @@ jQuery( document ).ready( function () {
 	 * When the user clicks the button to pay with Stripe,
 	 * create a new Stripe Checkout session and redirect the user.
 	 */
-	jQuery( '.rwstripe-checkout-button' ).click( function ( e ) {
+	const start_checkout = function ( e ) {
+		// More than one handler can get the same click, so only start one checkout for it.
+		const click = e.originalEvent || e;
+		if ( click.rwstripe_started ) {
+			return;
+		}
+		click.rwstripe_started = true;
+
 		// Disable the button to prevent multiple clicks.
 		jQuery( '.rwstripe-checkout-button' ).prop( 'disabled', true );
 		const button_text = jQuery( '.rwstripe-checkout-button' ).text();
@@ -44,7 +51,11 @@ jQuery( document ).ready( function () {
 				jQuery( '.rwstripe-checkout-button' ).text( button_text );
 			},
 		} );
-	} );
+	};
+	jQuery( '.rwstripe-checkout-button' ).click( start_checkout );
+
+	// Also handle forms that are added after the page loads, such as posts loaded over AJAX.
+	jQuery( document ).on( 'click', '.rwstripe-checkout-button', start_checkout );
 
 	/**
 	 * When the user clicks the button to go to the Stripe Customer Portal,

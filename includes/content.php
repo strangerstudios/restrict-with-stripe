@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * if the page/post is restricted and the user does not already have access.
  *
  * @since 1.0
+ * @since TBD Also restricts content loaded over AJAX, except for users who can edit the post.
  *
  * @param string $content The content to potentially replace.
  *
@@ -17,8 +18,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 function rwstripe_the_content( $content ) {
 	global $post, $current_user;
 
-	// Make sure that we are on the frontend and have a post ID.
-	if ( is_admin() || empty( $post->ID ) ) {
+	// Make sure that we have a post ID.
+	if ( empty( $post->ID ) ) {
+		return $content;
+	}
+
+	// Don't restrict content in the dashboard. is_admin() is also true for AJAX requests, which themes and plugins
+	// use to load posts on the frontend, so only users who can edit the post get its full content there.
+	if ( is_admin() && ( ! wp_doing_ajax() || current_user_can( 'edit_post', $post->ID ) ) ) {
 		return $content;
 	}
 
