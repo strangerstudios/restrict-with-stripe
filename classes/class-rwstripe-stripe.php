@@ -724,6 +724,33 @@ class RWStripe_Stripe {
 	}
 
 	/**
+	 * Get all paid invoices for a given customer.
+	 *
+	 * @since TBD
+	 *
+	 * @param string $customer_id to get invoices for.
+	 * @return Stripe\Invoice[] The paid invoices. If a Stripe API call failed, only those loaded before the error.
+	 */
+	public function get_paid_invoices_for_customer( $customer_id ) {
+		static $cached_invoices = array();
+		if ( isset( $cached_invoices[ $customer_id ] ) ) {
+			return $cached_invoices[ $customer_id ];
+		}
+
+		$invoices = array();
+		try {
+			foreach ( Stripe\Invoice::all( array( 'customer' => $customer_id, 'status' => 'paid', 'limit' => 100 ) )->autoPagingIterator() as $invoice ) {
+				$invoices[] = $invoice;
+			}
+		} catch ( Exception $e ) {
+			self::record_api_error( $e );
+		}
+
+		$cached_invoices[ $customer_id ] = $invoices;
+		return $invoices;
+	}
+
+	/**
 	 * Check if a customer has an active subscription for a given product or has
 	 * purchased it as a one-time payment.
 	 *
@@ -764,28 +791,23 @@ class RWStripe_Stripe {
 		}
 
 		// Check one-time payment invoices for access.
-		try {
-			$invoices = Stripe\Invoice::all( array( 'customer' => $customer_id, 'status' => 'paid', 'limit' => 100 ) );
-			foreach ( $invoices->autoPagingIterator() as $invoice ) {
-				// If the invoice is part of a subscription, ignore it.
-				if ( ! empty( $invoice->subscription ) ) {
-					continue;
-				}
+		foreach ( $this->get_paid_invoices_for_customer( $customer_id ) as $invoice ) {
+			// If the invoice is part of a subscription, ignore it.
+			if ( ! empty( $invoice->subscription ) ) {
+				continue;
+			}
 
-				// Check if we are ignoring this invoice.
-				if ( ! empty( $invoice->metadata ) && ! empty( $invoice->metadata['rwstripe-ignore'] ) ) {
-					continue;
-				}
+			// Check if we are ignoring this invoice.
+			if ( ! empty( $invoice->metadata ) && ! empty( $invoice->metadata['rwstripe-ignore'] ) ) {
+				continue;
+			}
 
-				// Check if the invoice has any of the product IDs.
-				foreach ( $invoice->lines as $line ) {
-					if ( in_array( $line->price->product, $product_ids ) ) {
-						return true;
-					}
+			// Check if the invoice has any of the product IDs.
+			foreach ( $invoice->lines as $line ) {
+				if ( in_array( $line->price->product, $product_ids ) ) {
+					return true;
 				}
 			}
-		} catch ( Exception $e ) {
-			self::record_api_error( $e );
 		}
 
 		// Access was not confirmed, either because the customer has no matching purchase or because a Stripe API call failed.

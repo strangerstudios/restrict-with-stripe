@@ -118,7 +118,17 @@ add_filter('get_the_excerpt', 'rwstripe_get_the_excerpt_start', 1);
 function rwstripe_get_the_excerpt_end( $content, $post = null ) {
 	add_filter('the_content', 'rwstripe_the_content', 15);		
 
-	if ( ! get_option( 'rwstripe_show_excerpts', true ) && ! empty( $post->ID ) && ! rwstripe_current_user_has_access_to_post( $post->ID ) ) {
+	$post = get_post( $post );
+	if ( get_option( 'rwstripe_show_excerpts', true ) || empty( $post->ID ) ) {
+		return $content;
+	}
+
+	// Users who can edit the post still see its excerpt in the editor and the dashboard.
+	if ( ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) && current_user_can( 'edit_post', $post->ID ) ) {
+		return $content;
+	}
+
+	if ( ! rwstripe_current_user_has_access_to_post( $post->ID ) ) {
 		return '';
 	}
 
@@ -136,21 +146,12 @@ add_filter( 'get_the_excerpt', 'rwstripe_get_the_excerpt_end', 100, 2 );
  * @return array|bool $comments The filtered comments or boolean if filtering comments_open
  */
 function rwstripe_comments_filter($comments, $post_id = NULL) {
-	global $current_user;
-
 	if ( empty( $comments ) ) {
 		return $comments;	// If comments are empty or closed, then we don't need to check.
 	}
 
-	// Check if this post is restricted.
-	$restricted_product_ids = rwstripe_get_restricted_products_for_post( $post_id );
-	if ( empty( $restricted_product_ids ) ) {
-		return $comments;	// The post is not restricted, so we don't need to restrict comments.
-	}
-
-	// Check if the current user has access to this restricted post.
-	$RWStripe_Stripe = RWStripe_Stripe::get_instance();
-	if ( empty( $current_user->ID ) || true !== $RWStripe_Stripe->customer_has_product( rwstripe_get_customer_id_for_user(), $restricted_product_ids ) ) {
+	// Check if the current user has access to this post.
+	if ( ! rwstripe_current_user_has_access_to_post( $post_id ) ) {
 		// The user does not have access to this restricted post, so we need to restrict comments.
 		if ( is_array( $comments ) ) {
 			return array(); // In comments_array filter.
@@ -292,20 +293,25 @@ function rwstripe_rest_comment_query( $prepared_args ) {
 		return $prepared_args;
 	}
 
+	$hidden_post_ids = array();
 	if ( ! empty( $prepared_args['post__in'] ) ) {
 		// Only comments on the requested posts can match, so check each of those posts.
-		$post_ids = array_unique( array_filter( array_map( 'intval', (array) $prepared_args['post__in'] ) ) );
+		foreach ( array_unique( array_filter( array_map( 'intval', (array) $prepared_args['post__in'] ) ) ) as $post_id ) {
+			if ( ! rwstripe_can_read_post_comments( $post_id ) ) {
+				$hidden_post_ids[] = $post_id;
+			}
+		}
 	} else {
-		// Get every post with comments that is restricted directly or by a category or tag.
+		// Get the restrictions for every post with comments that is restricted directly or by a category or tag.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- No WordPress API finds posts by both post meta and term meta.
-		$post_ids = $wpdb->get_col(
+		$restrictions = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT pm.post_id
+				"SELECT pm.post_id AS post_id, pm.meta_value AS product_ids
 				FROM {$wpdb->postmeta} pm
 				WHERE pm.meta_key = %s AND pm.meta_value NOT IN ( '', 'a:0:{}' )
 				AND EXISTS( SELECT 1 FROM {$wpdb->comments} c WHERE c.comment_post_ID = pm.post_id )
 				UNION
-				SELECT tr.object_id
+				SELECT tr.object_id AS post_id, tm.meta_value AS product_ids
 				FROM {$wpdb->termmeta} tm
 				INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = tm.term_id AND tt.taxonomy IN ( 'category', 'post_tag' )
 				INNER JOIN {$wpdb->term_relationships} tr ON tr.term_taxonomy_id = tt.term_taxonomy_id
@@ -315,20 +321,35 @@ function rwstripe_rest_comment_query( $prepared_args ) {
 				$meta_key
 			)
 		);
-		$post_ids = array_map( 'intval', $post_ids );
 
-		// Logged-out users can't have access to any of these posts, so there is no need to check each one.
-		if ( ! is_user_logged_in() ) {
-			$hidden_post_ids = $post_ids;
+		// Many posts can share the same products, so only check each set of products once.
+		$has_products        = array();
+		$restricted_post_ids = array();
+		$unlocked_post_ids   = array();
+		foreach ( $restrictions as $restriction ) {
+			$product_ids = array_filter( array_map( 'trim', (array) maybe_unserialize( $restriction->product_ids ) ) );
+			if ( empty( $product_ids ) ) {
+				continue;
+			}
+
+			if ( ! isset( $has_products[ $restriction->product_ids ] ) ) {
+				$has_products[ $restriction->product_ids ] = rwstripe_current_user_has_product( $product_ids );
+			}
+
+			$restricted_post_ids[ (int) $restriction->post_id ] = true;
+			if ( $has_products[ $restriction->product_ids ] ) {
+				$unlocked_post_ids[ (int) $restriction->post_id ] = true;
+			}
 		}
-	}
+		$hidden_post_ids = array_keys( array_diff_key( $restricted_post_ids, $unlocked_post_ids ) );
 
-	if ( ! isset( $hidden_post_ids ) ) {
-		_prime_post_caches( $post_ids );
-		$hidden_post_ids = array();
-		foreach ( $post_ids as $post_id ) {
-			if ( ! rwstripe_can_read_post_comments( $post_id ) ) {
-				$hidden_post_ids[] = $post_id;
+		// Users who can edit a post can read its comments.
+		if ( ! empty( $hidden_post_ids ) && current_user_can( 'edit_posts' ) ) {
+			_prime_post_caches( $hidden_post_ids, false, false );
+			foreach ( $hidden_post_ids as $key => $post_id ) {
+				if ( current_user_can( 'edit_post', $post_id ) ) {
+					unset( $hidden_post_ids[ $key ] );
+				}
 			}
 		}
 	}
@@ -449,33 +470,29 @@ add_action( 'loop_start', 'rwstripe_add_term_purchase_option' );
 /**
  * Check whether the current user has access to a post.
  *
- * Each check can call the Stripe API, so the result is kept for the rest of the request.
- *
  * @since TBD
  *
  * @param int $post_id The post ID to check for access.
  * @return bool True if the post is not restricted or the user has one of its products.
  */
 function rwstripe_current_user_has_access_to_post( $post_id ) {
-	static $access = array();
-
 	$restricted_product_ids = rwstripe_get_restricted_products_for_post( $post_id );
-	if ( empty( $restricted_product_ids ) ) {
-		return true;
-	}
+	return empty( $restricted_product_ids ) || rwstripe_current_user_has_product( $restricted_product_ids );
+}
 
-	$user_id = get_current_user_id();
-	if ( empty( $user_id ) ) {
-		return false;
-	}
-
-	sort( $restricted_product_ids );
-	$cache_key = $user_id . ':' . implode( ',', $restricted_product_ids );
-	if ( ! isset( $access[ $cache_key ] ) ) {
-		$access[ $cache_key ] = true === RWStripe_Stripe::get_instance()->customer_has_product( rwstripe_get_customer_id_for_user( $user_id ), $restricted_product_ids );
-	}
-
-	return $access[ $cache_key ];
+/**
+ * Check whether the current user has any of the given products.
+ *
+ * A user who isn't linked to a Stripe customer yet can't have bought anything, so this doesn't create a customer.
+ *
+ * @since TBD
+ *
+ * @param string[] $product_ids The product IDs to check for.
+ * @return bool
+ */
+function rwstripe_current_user_has_product( $product_ids ) {
+	$customer_id = get_user_meta( get_current_user_id(), rwstripe_get_meta_key( 'customer_id' ), true );
+	return true === RWStripe_Stripe::get_instance()->customer_has_product( $customer_id, $product_ids );
 }
 
 /**
