@@ -2,18 +2,12 @@ jQuery( document ).ready( function () {
 	/**
 	 * When the user clicks the button to pay with Stripe,
 	 * create a new Stripe Checkout session and redirect the user.
-	 *
-	 * This listens on the document, before the click reaches the button, so that it also works for forms
-	 * added after the page loads and in popups that stop clicks from bubbling.
 	 */
-	document.addEventListener( 'click', function ( e ) {
-		const button = e.target.closest( '.rwstripe-checkout-button' );
-		if ( ! button ) {
+	const start_checkout = function ( e ) {
+		// The button is disabled while another handler is already starting this checkout.
+		if ( this.disabled ) {
 			return;
 		}
-
-		// Don't let the browser submit the form itself.
-		e.preventDefault();
 
 		// Disable the button to prevent multiple clicks.
 		jQuery( '.rwstripe-checkout-button' ).prop( 'disabled', true );
@@ -21,9 +15,9 @@ jQuery( document ).ready( function () {
 		jQuery( '.rwstripe-checkout-button' ).text( rwstripe.processing_message );
 
 		// Get the value of the rwstripe-email field next to the pay button.
-		var price_id = jQuery( button ).siblings().filter( 'input[name="rwstripe-product-id"], select[name="rwstripe-product-id"]' ).val();
-		var email = jQuery( button ).siblings().filter( 'input[name="rwstripe-email"]' ).val();
-		var password = jQuery( button ).siblings().filter( 'input[name="rwstripe-password"]' ).val();
+		var price_id = jQuery( this ).siblings().filter( 'input[name="rwstripe-product-id"], select[name="rwstripe-product-id"]' ).val();
+		var email = jQuery( this ).siblings().filter( 'input[name="rwstripe-email"]' ).val();
+		var password = jQuery( this ).siblings().filter( 'input[name="rwstripe-password"]' ).val();
 
 		// Create a checkout session.
 		jQuery.noConflict().ajax( {
@@ -55,7 +49,11 @@ jQuery( document ).ready( function () {
 				jQuery( '.rwstripe-checkout-button' ).text( button_text );
 			},
 		} );
-	}, true );
+	};
+	jQuery( '.rwstripe-checkout-button' ).click( start_checkout );
+
+	// Also handle forms that are added after the page loads, such as posts loaded over AJAX.
+	jQuery( document ).on( 'click', '.rwstripe-checkout-button', start_checkout );
 
 	/**
 	 * When the user clicks the button to go to the Stripe Customer Portal,
