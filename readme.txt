@@ -4,7 +4,7 @@ Tags: subscriptions, ecommerce, e-commerce, stripe, restrict access, restrict co
 Requires at least: 5.2
 Tested up to: 7.2
 Requires PHP: 5.6
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPLv3
 
 Integrate with Stripe to sell access to restricted posts, pages, categories, and tags.
@@ -81,6 +81,13 @@ Please visit the [WordPress support forum](https://wordpress.org/support/plugin/
 If you find an issue/bug, let us know by [creating a detailed GitHub issue](https://github.com/strangerstudios/restrict-with-stripe/issues/new).
 
 == Changelog ==
+= 1.1.3 - 2026-12-17 =
+* SECURITY: Comments on restricted posts are no longer shown to users without access through the REST API, comment feeds or comment lists. #40 (@dparker1005, @kta1kri)
+* SECURITY: Excerpts of restricted posts are now also hidden from the REST API, feeds and embeds when excerpts are turned off. #40 (@dparker1005)
+* SECURITY: Restricted content is now also restricted when a theme or plugin loads it over AJAX. #41 (@dparker1005)
+* SECURITY: Stripe connection details for the settings page are now only loaded for administrators. #40 (@dparker1005)
+* BUG FIX: Fixed the purchase button not starting checkout in forms that are added to the page after it loads. #41 (@dparker1005)
+
 = 1.1.2 - 2026-12-10 =
 * SECURITY: Fixed an issue where saving a category or tag outside of its edit screen, such as with Quick Edit or WP-CLI, removed its content restrictions. #35 (@dparker1005)
 * SECURITY: Fixed an issue where comments on restricted content were visible to everyone on block themes. #36 (@dparker1005)

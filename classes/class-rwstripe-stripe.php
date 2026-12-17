@@ -728,7 +728,7 @@ class RWStripe_Stripe {
 	 *
 	 * Only the product IDs are kept, since full invoices can use a lot of memory for customers who have many of them.
 	 *
-	 * @since TBD
+	 * @since 1.1.3
 	 *
 	 * @param string $customer_id to get purchased products for.
 	 * @return string[] The product IDs. If a Stripe API call failed, only those found before the error.

@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * if the page/post is restricted and the user does not already have access.
  *
  * @since 1.0
- * @since TBD Also restricts content loaded over AJAX, except for users who can edit the post.
+ * @since 1.1.3 Also restricts content loaded over AJAX, except for users who can edit the post.
  *
  * @param string $content The content to potentially replace.
  *
@@ -116,7 +116,7 @@ add_filter('get_the_excerpt', 'rwstripe_get_the_excerpt_start', 1);
  * the REST API, and the Post Excerpt block show the excerpt without running the_content filters.
  *
  * @since 1.0
- * @since TBD Hides the excerpt of restricted posts when excerpts are turned off. The second parameter is now the post.
+ * @since 1.1.3 Hides the excerpt of restricted posts when excerpts are turned off. The second parameter is now the post.
  *
  * @param string       $content The excerpt to potentially replace.
  * @param WP_Post|null $post    The post the excerpt is for.
@@ -218,7 +218,7 @@ add_filter( 'render_block_core/comments', 'rwstripe_render_block_core_comments',
  *
  * Users who can edit the post can always read its comments so that the editor keeps working.
  *
- * @since TBD
+ * @since 1.1.3
  *
  * @param int $post_id The post ID.
  * @return bool
@@ -236,7 +236,7 @@ function rwstripe_can_read_post_comments( $post_id ) {
  * Only comments, pingbacks and trackbacks are removed, since plugins store their own data as
  * other comment types.
  *
- * @since TBD
+ * @since 1.1.3
  *
  * @param WP_Comment[] $comments The comments to check.
  * @return WP_Comment[] The comments the current user can read.
@@ -271,7 +271,7 @@ function rwstripe_remove_restricted_comments( $comments ) {
  * The filters above hide these comments on the post itself, but the REST API, the Latest Comments
  * block and other code use WP_Comment_Query directly.
  *
- * @since TBD
+ * @since 1.1.3
  *
  * @param WP_Comment[] $comments The comments returned by the query.
  * @return WP_Comment[]
@@ -287,7 +287,7 @@ add_filter( 'the_comments', 'rwstripe_comments_query_filter' );
  * Removing the comments after the query isn't enough for the REST API: its total count and
  * search parameters would still show whether a restricted post has comments matching a search.
  *
- * @since TBD
+ * @since 1.1.3
  *
  * @param array $prepared_args Arguments for WP_Comment_Query.
  * @return array
@@ -379,7 +379,7 @@ add_filter( 'rest_comment_query', 'rwstripe_rest_comment_query' );
  *
  * Comment feeds query comments directly instead of using WP_Comment_Query.
  *
- * @since TBD
+ * @since 1.1.3
  *
  * @param WP_Post[] $posts The posts returned by the query.
  * @param WP_Query  $query The query.
@@ -400,7 +400,7 @@ add_filter( 'the_posts', 'rwstripe_comment_feed_filter', 10, 2 );
  *
  * The comments endpoint loads a single comment directly instead of using WP_Comment_Query.
  *
- * @since TBD
+ * @since 1.1.3
  *
  * @param WP_REST_Response|WP_HTTP_Response|WP_Error|mixed $response Result to send to the client.
  * @param array                                            $handler  Route handler used for the request.
@@ -482,7 +482,7 @@ add_action( 'loop_start', 'rwstripe_add_term_purchase_option' );
 /**
  * Check whether the current user has access to a post.
  *
- * @since TBD
+ * @since 1.1.3
  *
  * @param int $post_id The post ID to check for access.
  * @return bool True if the post is not restricted or the user has one of its products.
@@ -497,7 +497,7 @@ function rwstripe_current_user_has_access_to_post( $post_id ) {
  *
  * A user who isn't linked to a Stripe customer yet can't have bought anything, so this doesn't create a customer.
  *
- * @since TBD
+ * @since 1.1.3
  *
  * @param string[] $product_ids The product IDs to check for.
  * @return bool
