@@ -724,30 +724,45 @@ class RWStripe_Stripe {
 	}
 
 	/**
-	 * Get all paid invoices for a given customer.
+	 * Get the IDs of all products that a given customer has purchased as a one-time payment.
+	 *
+	 * Only the product IDs are kept, since full invoices can use a lot of memory for customers who have many of them.
 	 *
 	 * @since TBD
 	 *
-	 * @param string $customer_id to get invoices for.
-	 * @return Stripe\Invoice[] The paid invoices. If a Stripe API call failed, only those loaded before the error.
+	 * @param string $customer_id to get purchased products for.
+	 * @return string[] The product IDs. If a Stripe API call failed, only those found before the error.
 	 */
-	public function get_paid_invoices_for_customer( $customer_id ) {
-		static $cached_invoices = array();
-		if ( isset( $cached_invoices[ $customer_id ] ) ) {
-			return $cached_invoices[ $customer_id ];
+	public function get_purchased_product_ids_for_customer( $customer_id ) {
+		static $cached_product_ids = array();
+		if ( isset( $cached_product_ids[ $customer_id ] ) ) {
+			return $cached_product_ids[ $customer_id ];
 		}
 
-		$invoices = array();
+		$product_ids = array();
 		try {
-			foreach ( Stripe\Invoice::all( array( 'customer' => $customer_id, 'status' => 'paid', 'limit' => 100 ) )->autoPagingIterator() as $invoice ) {
-				$invoices[] = $invoice;
+			$invoices = Stripe\Invoice::all( array( 'customer' => $customer_id, 'status' => 'paid', 'limit' => 100 ) );
+			foreach ( $invoices->autoPagingIterator() as $invoice ) {
+				// If the invoice is part of a subscription, ignore it.
+				if ( ! empty( $invoice->subscription ) ) {
+					continue;
+				}
+
+				// Check if we are ignoring this invoice.
+				if ( ! empty( $invoice->metadata ) && ! empty( $invoice->metadata['rwstripe-ignore'] ) ) {
+					continue;
+				}
+
+				foreach ( $invoice->lines as $line ) {
+					$product_ids[] = $line->price->product;
+				}
 			}
 		} catch ( Exception $e ) {
 			self::record_api_error( $e );
 		}
 
-		$cached_invoices[ $customer_id ] = $invoices;
-		return $invoices;
+		$cached_product_ids[ $customer_id ] = array_unique( $product_ids );
+		return $cached_product_ids[ $customer_id ];
 	}
 
 	/**
@@ -790,28 +805,8 @@ class RWStripe_Stripe {
 			}
 		}
 
-		// Check one-time payment invoices for access.
-		foreach ( $this->get_paid_invoices_for_customer( $customer_id ) as $invoice ) {
-			// If the invoice is part of a subscription, ignore it.
-			if ( ! empty( $invoice->subscription ) ) {
-				continue;
-			}
-
-			// Check if we are ignoring this invoice.
-			if ( ! empty( $invoice->metadata ) && ! empty( $invoice->metadata['rwstripe-ignore'] ) ) {
-				continue;
-			}
-
-			// Check if the invoice has any of the product IDs.
-			foreach ( $invoice->lines as $line ) {
-				if ( in_array( $line->price->product, $product_ids ) ) {
-					return true;
-				}
-			}
-		}
-
-		// Access was not confirmed, either because the customer has no matching purchase or because a Stripe API call failed.
-		return false;
+		// Check one-time payment invoices for access. If a Stripe API call failed and no matching purchase was found, access is not confirmed.
+		return ! empty( array_intersect( $this->get_purchased_product_ids_for_customer( $customer_id ), $product_ids ) );
 	}
 
 	/**

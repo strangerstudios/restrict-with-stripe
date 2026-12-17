@@ -303,30 +303,35 @@ function rwstripe_rest_comment_query( $prepared_args ) {
 		}
 	} else {
 		// Get the restrictions for every post with comments that is restricted directly or by a category or tag.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- No WordPress API finds posts by both post meta and term meta.
-		$restrictions = $wpdb->get_results(
+		// These aren't combined with a UNION, since that fails if the two meta tables use different collations.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- No WordPress API finds posts by both post meta and term meta.
+		$post_restrictions = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT pm.post_id AS post_id, pm.meta_value AS product_ids
 				FROM {$wpdb->postmeta} pm
 				WHERE pm.meta_key = %s AND pm.meta_value NOT IN ( '', 'a:0:{}' )
-				AND EXISTS( SELECT 1 FROM {$wpdb->comments} c WHERE c.comment_post_ID = pm.post_id )
-				UNION
-				SELECT tr.object_id AS post_id, tm.meta_value AS product_ids
+				AND EXISTS( SELECT 1 FROM {$wpdb->comments} c WHERE c.comment_post_ID = pm.post_id )",
+				$meta_key
+			)
+		);
+		$term_restrictions = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT tr.object_id AS post_id, tm.meta_value AS product_ids
 				FROM {$wpdb->termmeta} tm
 				INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = tm.term_id AND tt.taxonomy IN ( 'category', 'post_tag' )
 				INNER JOIN {$wpdb->term_relationships} tr ON tr.term_taxonomy_id = tt.term_taxonomy_id
 				WHERE tm.meta_key = %s AND tm.meta_value NOT IN ( '', 'a:0:{}' )
 				AND EXISTS( SELECT 1 FROM {$wpdb->comments} c WHERE c.comment_post_ID = tr.object_id )",
-				$meta_key,
 				$meta_key
 			)
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		// Many posts can share the same products, so only check each set of products once.
 		$has_products        = array();
 		$restricted_post_ids = array();
 		$unlocked_post_ids   = array();
-		foreach ( $restrictions as $restriction ) {
+		foreach ( array_merge( $post_restrictions, $term_restrictions ) as $restriction ) {
 			$product_ids = array_filter( array_map( 'trim', (array) maybe_unserialize( $restriction->product_ids ) ) );
 			if ( empty( $product_ids ) ) {
 				continue;
@@ -491,7 +496,13 @@ function rwstripe_current_user_has_access_to_post( $post_id ) {
  * @return bool
  */
 function rwstripe_current_user_has_product( $product_ids ) {
-	$customer_id = get_user_meta( get_current_user_id(), rwstripe_get_meta_key( 'customer_id' ), true );
+	$meta_key = rwstripe_get_meta_key( 'customer_id' );
+	if ( empty( $meta_key ) ) {
+		// Not connected to a Stripe account.
+		return false;
+	}
+
+	$customer_id = get_user_meta( get_current_user_id(), $meta_key, true );
 	return true === RWStripe_Stripe::get_instance()->customer_has_product( $customer_id, $product_ids );
 }
 
