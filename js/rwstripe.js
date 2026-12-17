@@ -4,10 +4,12 @@ jQuery( document ).ready( function () {
 	 * create a new Stripe Checkout session and redirect the user.
 	 */
 	const start_checkout = function ( e ) {
-		// The button is disabled while another handler is already starting this checkout.
-		if ( this.disabled ) {
+		// More than one handler can get the same click, so only start one checkout for it.
+		const click = e.originalEvent || e;
+		if ( click.rwstripe_started ) {
 			return;
 		}
+		click.rwstripe_started = true;
 
 		// Disable the button to prevent multiple clicks.
 		jQuery( '.rwstripe-checkout-button' ).prop( 'disabled', true );
