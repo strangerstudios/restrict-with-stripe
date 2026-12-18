@@ -567,3 +567,112 @@ function rwstripe_get_restricted_products_for_post( $post_id ) {
 
 	return $restricted_product_ids;
 }
+
+/**
+ * Leave restricted posts out of the Latest Posts block when it shows full posts.
+ *
+ * When set to show full posts, the Latest Posts block prints each post's content without running
+ * the_content filters, so rwstripe_the_content() never sees it. Wrap the block's render callback so
+ * that the block's own query doesn't return posts the current user can't access.
+ *
+ * Wrapping the render callback covers every way the block is rendered, including the block renderer REST endpoint.
+ *
+ * @since TBD
+ *
+ * @param array  $args       Block type arguments.
+ * @param string $block_type Block type name.
+ * @return array
+ */
+function rwstripe_latest_posts_block_type_args( $args, $block_type ) {
+	if ( 'core/latest-posts' !== $block_type || empty( $args['render_callback'] ) || ! is_callable( $args['render_callback'] ) ) {
+		return $args;
+	}
+
+	$render_callback         = $args['render_callback'];
+	$args['render_callback'] = function ( $attributes, $content = '', $block = null ) use ( $render_callback ) {
+		// The editor limits the excerpt length to 100 words. Don't let a request ask for more, since the
+		// excerpt length is also used for the excerpts of restricted posts.
+		if ( isset( $attributes['excerptLength'] ) ) {
+			$attributes['excerptLength'] = min( 100, (int) $attributes['excerptLength'] );
+		}
+
+		// Only full content needs to be restricted. Excerpts already go through get_the_excerpt().
+		if ( empty( $attributes['displayPostContent'] ) || empty( $attributes['displayPostContentRadio'] ) || 'full_post' !== $attributes['displayPostContentRadio'] ) {
+			return call_user_func( $render_callback, $attributes, $content, $block );
+		}
+
+		// The block's query is the first one it runs. The filter removes itself after that query.
+		add_filter( 'the_posts', 'rwstripe_latest_posts_remove_restricted_posts', 10, 2 );
+		try {
+			return call_user_func( $render_callback, $attributes, $content, $block );
+		} finally {
+			remove_filter( 'the_posts', 'rwstripe_latest_posts_remove_restricted_posts', 10 );
+		}
+	};
+
+	return $args;
+}
+add_filter( 'register_block_type_args', 'rwstripe_latest_posts_block_type_args', 10, 2 );
+
+/**
+ * Remove the posts that the current user can't access from the Latest Posts block's query.
+ *
+ * @since TBD
+ *
+ * @param WP_Post[] $posts The posts returned by the query.
+ * @param WP_Query  $query The query.
+ * @return WP_Post[]
+ */
+function rwstripe_latest_posts_remove_restricted_posts( $posts, $query ) {
+	// Only filter the block's own query, not queries run while its posts are rendered.
+	remove_filter( 'the_posts', 'rwstripe_latest_posts_remove_restricted_posts', 10 );
+
+	if ( empty( $posts ) || ! is_array( $posts ) ) {
+		return $posts;
+	}
+
+	foreach ( $posts as $key => $post ) {
+		if ( empty( $post->ID ) ) {
+			continue;
+		}
+
+		// Users who can edit the post see its content in the editor.
+		if ( ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) && current_user_can( 'edit_post', $post->ID ) ) {
+			continue;
+		}
+
+		if ( ! rwstripe_current_user_has_access_to_post( $post->ID ) ) {
+			unset( $posts[ $key ] );
+		}
+	}
+
+	return array_values( $posts );
+}
+
+/**
+ * Hide the footnotes of restricted posts from users who can't access them.
+ *
+ * WordPress saves footnotes in the footnotes post meta. The REST API returns it and the Footnotes
+ * block prints it without running the_content filters.
+ *
+ * @since TBD
+ *
+ * @param mixed  $value     The value to return. Null to get the saved value.
+ * @param int    $object_id The post ID.
+ * @param string $meta_key  The meta key.
+ * @param bool   $single    Whether to return a single value.
+ * @return mixed
+ */
+function rwstripe_hide_restricted_footnotes( $value, $object_id, $meta_key, $single ) {
+	if ( 'footnotes' !== $meta_key ) {
+		return $value;
+	}
+
+	// Users who can edit the post need its footnotes in the editor.
+	if ( current_user_can( 'edit_post', $object_id ) || rwstripe_current_user_has_access_to_post( $object_id ) ) {
+		return $value;
+	}
+
+	return $single ? '' : array();
+}
+add_filter( 'get_post_metadata', 'rwstripe_hide_restricted_footnotes', 10, 4 );
